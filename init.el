@@ -63,6 +63,11 @@
   :type 'boolean
   :group 'emacs-solo)
 
+(defcustom emacs-solo-enable-pills nil
+  "Enable `emacs-solo/pills-mode': tab bar and mode-line groups as rounded pills."
+  :type 'boolean
+  :group 'emacs-solo)
+
 (defcustom emacs-solo-icon-modules
   '(dired eshell ibuffer tab-bar mode-line)
   "List of Emacs Solo icon modules to enable.
@@ -3835,6 +3840,7 @@ As seen on: https://www.reddit.com/r/emacs/comments/1kfblch/need_help_with_addin
 (require 'emacs-solo-formatter)
 (require 'emacs-solo-transparency)
 (require 'emacs-solo-mode-line)
+(require 'emacs-solo-pills)
 (require 'emacs-solo-exec-path-from-shell)
 ;; NOTE: this is down here because in some OSs some tools are
 ;;       available only after the PATH is read from user shell
