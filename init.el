@@ -1261,6 +1261,18 @@ With BACKWARD non-nil, cycle to the previous tab instead."
                              'face `(:foreground ,color :weight bold))))))
   (add-hook 'erc-insert-modify-hook #'emacs-solo/erc-colorize-nick)
 
+  ;; HACK: A bare (space ...) wrap-prefix takes the face of the
+  ;; wrapped text, so underlined links bleed into the indent.  Give it
+  ;; its own face.
+  (defconst emacs-solo/erc-wrap-prefix
+    (propertize " " 'display '(space :width erc-fill--wrap-value) 'face 'default))
+
+  (defun emacs-solo/erc-fill-wrap-prefix-face (&rest _)
+    (put-text-property (point-min) (1- (point-max))
+                       'wrap-prefix emacs-solo/erc-wrap-prefix))
+
+  (advice-add 'erc-fill-wrap :after #'emacs-solo/erc-fill-wrap-prefix-face)
+
   (add-to-list 'erc-modules 'log)
   (erc-spelling-mode 1)
   :init
