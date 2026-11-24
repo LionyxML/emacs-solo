@@ -61,8 +61,9 @@
           (save-excursion
             (let ((inhibit-read-only t))
               (goto-char marker)
-              (insert "\n" (propertize " " 'display
-                                       (erc-image--create file (car windows))))))
+              (insert "\n" (propertize " "
+                                       'display (erc-image--create file (car windows))
+                                       'line-prefix (get-text-property (1- marker) 'wrap-prefix)))))
           (when (bound-and-true-p erc-scrolltobottom-mode)
             (dolist (window windows)
               (with-selected-window window
