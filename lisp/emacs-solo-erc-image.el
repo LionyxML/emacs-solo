@@ -11,8 +11,9 @@
 ;;; Commentary:
 ;;
 ;; Automatically downloads and displays inline images (including
-;; YouTube thumbnails) in ERC chat buffers.  Images are cached
-;; locally and scaled to fit the window.
+;; YouTube thumbnails) in ERC chat buffers.  Pages from hosts in
+;; `erc-image-og-hosts' are fetched to find their og:image.  Images
+;; are cached locally and scaled to fit the window.
 
 ;;; Code:
 
@@ -94,6 +95,37 @@
     (and (stringp url)
          (string-match-p erc-image-url-regexp url)))
 
+  (defvar erc-image-og-hosts '("imgur.com")
+    "Hosts (and their subdomains) whose pages are fetched for og:image.")
+
+  (defvar erc-image-og-regexp
+    (rx "<meta" (* (not ">")) "og:image" (any "\"'")
+        (* (not ">")) "content=" (any "\"'")
+        (group (+ (not (any "\"'")))))
+    "Regexp capturing the og:image URL of an HTML page.")
+
+  (defun erc-image--og-page-p (url)
+    "Return non-nil if URL is a page whose og:image should be shown."
+    (and (not (erc-image--image-url-p url))
+         (when-let* ((host (url-host (url-generic-parse-url url))))
+           (seq-some (lambda (h)
+                       (or (string= host h)
+                           (string-suffix-p (concat "." h) host)))
+                     erc-image-og-hosts))))
+
+  (defun erc-image--og-fetch (url file marker)
+    (url-queue-retrieve
+     url
+     (lambda (status)
+       (let ((img (and (not (plist-get status :error))
+                       (progn (goto-char (point-min))
+                              (re-search-forward erc-image-og-regexp nil t))
+                       (string-replace "&amp;" "&" (match-string 1)))))
+         (kill-buffer)
+         (when img
+           (erc-image--fetch img file marker))))
+     nil t))
+
   (defun erc-image--youtube-video-id (url)
     (when (stringp url)
       (cond
@@ -118,7 +150,9 @@
       (goto-char (point-min))
       (let (urls)
         (while (re-search-forward "https?://" nil t)
-          (when-let* ((img (erc-image--image-url (thing-at-point 'url t))))
+          (when-let* ((url (thing-at-point 'url t))
+                      (img (or (erc-image--image-url url)
+                               (and (erc-image--og-page-p url) url))))
             (push img urls)))
         (delete-dups (nreverse urls)))))
 
@@ -127,10 +161,11 @@
       (dolist (url (erc-image--message-urls))
         (let ((file (expand-file-name (md5 url) erc-image-cache-directory))
               (marker (copy-marker (1- (point-max)) t)))
-          (if (file-exists-p file)
-              ;; Deferred so the image lands after ERC finishes this message.
-              (run-at-time 0 nil #'erc-image--put file marker)
-            (erc-image--fetch url file marker))))))
+          (cond
+           ;; Deferred so the image lands after ERC finishes this message.
+           ((file-exists-p file) (run-at-time 0 nil #'erc-image--put file marker))
+           ((erc-image--og-page-p url) (erc-image--og-fetch url file marker))
+           (t (erc-image--fetch url file marker)))))))
 
   (defun erc-image-cleanup-cache ()
     "Delete all cached ERC images."
