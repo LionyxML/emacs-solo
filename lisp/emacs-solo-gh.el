@@ -43,8 +43,14 @@
   (defvar gh--repo nil
     "Current repo (owner/name).  Nil means auto-detect from git remote.")
 
+  (defun gh--ensure ()
+    "Signal a `user-error' unless the gh CLI is installed."
+    (unless (executable-find "gh")
+      (user-error "Cannot find `%s' in PATH" "gh")))
+
   (defun gh--repo ()
     "Return the current repo as owner/name."
+    (gh--ensure)
     (or gh--repo
         (string-trim
          (shell-command-to-string
@@ -56,6 +62,7 @@
 
   (defun gh--run-json (args)
     "Run gh ARGS and return parsed JSON."
+    (gh--ensure)
     (let ((output (string-trim
                    (shell-command-to-string (format "GH_TELEMETRY=false gh %s 2>&1" args)))))
       (if (or (string-empty-p output) (string-prefix-p "no " output))
@@ -67,6 +74,7 @@
 
   (defun gh--run-string (args)
     "Run gh ARGS and return trimmed output string."
+    (gh--ensure)
     (let ((raw (string-trim (shell-command-to-string (format "GH_TELEMETRY=false gh %s 2>&1" args)))))
       (replace-regexp-in-string "\r" "" raw)))
 

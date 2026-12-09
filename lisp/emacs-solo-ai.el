@@ -32,6 +32,8 @@ And open it in `ansi-term`.
 If a region is selected, use it as a query.
 If a prompt is provided, it's prepended."
     (interactive)
+    (unless (executable-find "ollama")
+      (user-error "Cannot find `%s' in PATH" "ollama"))
     (let* ((output (shell-command-to-string "ollama list"))
            (models (mapcar (lambda (line) (car (split-string line)))
                            (cdr (split-string output "\n" t))))
@@ -54,6 +56,8 @@ If a prompt is provided, it's prepended."
     "Start a new interactive `gemini` session in an `ansi-term` buffer.
 This provides better rendering for the CLI's rich text user interface."
     (interactive)
+    (unless (executable-find "gemini")
+      (user-error "Cannot find `%s' in PATH" "gemini"))
     (let* ((default-directory (or (vc-root-dir)
                                   (and emacs-solo-ai-scratch-path
                                        (file-directory-p emacs-solo-ai-scratch-path)
@@ -731,6 +735,8 @@ The string \"default\" clears the override and uses Claude's default."
 If a region is active, prompt for a query and send the region as
 initial context.  Image paste via \\[emacs-solo/claude-paste-image]."
     (interactive)
+    (unless (executable-find emacs-solo-claude-executable)
+      (user-error "Cannot find `%s' in PATH" emacs-solo-claude-executable))
     (let* ((source-file (buffer-file-name))
            (project-root (vc-root-dir))
            (dir (or project-root
@@ -801,6 +807,8 @@ subscription limits.
 If a region is active, prompts for a query and sends the region as
 context.  Reuses a live buffer for the current project when present."
     (interactive)
+    (unless (executable-find emacs-solo-claude-executable)
+      (user-error "Cannot find `%s' in PATH" emacs-solo-claude-executable))
     (require 'term)
     (let* ((source-file (buffer-file-name))
            (project-root (vc-root-dir))
@@ -894,6 +902,8 @@ Keybindings are configured in `opencode/chat-model-suffix' for common
 task types like 'general', 'explore', 'code-reviewer', 'fixer', 'planner',
 and 'explainer'."
     (interactive)
+    (unless (executable-find "opencode")
+      (user-error "Cannot find `%s' in PATH" "opencode"))
     (let* ((source-file (buffer-file-name))
            (project-root (vc-root-dir))
            (default-directory (or project-root

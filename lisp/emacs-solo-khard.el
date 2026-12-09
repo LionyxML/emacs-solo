@@ -90,6 +90,8 @@ Errors if point is not on a contact row."
   (defun emacs-solo/khard-list ()
     "Run khard and display contacts in a tabulated buffer."
     (interactive)
+    (unless (executable-find "khard")
+      (user-error "Cannot find `%s' in PATH" "khard"))
     (let ((entries (emacs-solo--khard-build-entries)))
       (with-current-buffer (get-buffer-create emacs-solo-khard-buffer)
         (emacs-solo-khard-mode)
@@ -100,6 +102,8 @@ Errors if point is not on a contact row."
   (defun emacs-solo/khard-search ()
     "Search khard contacts and copy `Name <email>' to kill ring."
     (interactive)
+    (unless (executable-find "khard")
+      (user-error "Cannot find `%s' in PATH" "khard"))
     (let ((rows (emacs-solo--khard-parsable "email --remove-first-line"))
           candidates)
       (dolist (row rows)
@@ -126,6 +130,8 @@ Errors if point is not on a contact row."
   (defun emacs-solo/khard-add ()
     "Add new khard contact via stdin YAML."
     (interactive)
+    (unless (executable-find "khard")
+      (user-error "Cannot find `%s' in PATH" "khard"))
     (let* ((book (completing-read "Addressbook: "
                                   emacs-solo-khard-addressbooks nil t))
            (first-name (read-string "First name: "))
@@ -170,6 +176,8 @@ Requires `server-start' so $EDITOR=emacsclient works."
   (defun emacs-solo/khard-sync ()
     "Run `vdirsyncer sync' async."
     (interactive)
+    (unless (executable-find "vdirsyncer")
+      (user-error "Cannot find `%s' in PATH" "vdirsyncer"))
     (async-shell-command "vdirsyncer sync" "*vdirsyncer*"))
 
   (defun emacs-solo/khard-remove ()

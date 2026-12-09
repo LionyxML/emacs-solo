@@ -129,6 +129,8 @@ Also fetch thumbnails asynchronously."
     "Search YouTube asynchronously using yt-dlp."
     (interactive "sSearch YouTube:
 P")
+    (unless (executable-find "yt-dlp")
+      (user-error "Cannot find `%s' in PATH" "yt-dlp"))
     (let* ((buf (get-buffer-create "*YouTube Search Raw*"))
            (max-results (or max-results youtube-search-max-results)))
       (with-current-buffer buf (erase-buffer))
@@ -173,6 +175,8 @@ P")
   (defun youtube-results-play ()
     "Play the selected video with mpv."
     (interactive)
+    (unless (executable-find "mpv")
+      (user-error "Cannot find `%s' in PATH" "mpv"))
     (let* ((url (tabulated-list-get-id)))
       (when url
         (when (process-live-p youtube-mpv-process)

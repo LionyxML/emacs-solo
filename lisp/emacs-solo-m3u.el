@@ -170,6 +170,8 @@ If RAW-BUFFER is nil, use the current buffer."
 PROMPT is used for `completing-read'.  When a playlist is already loaded,
 pop to it instead, unless FORCE is non-nil or we are already in the
 playlist buffer."
+    (unless (executable-find "mpv")
+      (user-error "Cannot find `%s' in PATH" "mpv"))
     (if (and (not force)
              (not (derived-mode-p 'm3u-visualizer-mode))
              (get-buffer m3u-visualizer-buffer))
@@ -231,6 +233,8 @@ is non-nil or we are already in the playlist buffer."
   (defun m3u-visualizer-play-current ()
     "Play the stream URL at point using mpv and mark the row as playing."
     (interactive)
+    (unless (executable-find "mpv")
+      (user-error "Cannot find `%s' in PATH" "mpv"))
     (let ((url (tabulated-list-get-id)))
       (unless url (user-error "No URL at point"))
 

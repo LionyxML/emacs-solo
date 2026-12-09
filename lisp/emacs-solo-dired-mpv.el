@@ -55,6 +55,8 @@
   (defun emacs-solo/mpv-play-files ()
     "Play marked audio files in Dired using mpv with IPC."
     (interactive)
+    (unless (executable-find "mpv")
+      (user-error "Cannot find `%s' in PATH" "mpv"))
     (unless (derived-mode-p 'dired-mode)
       (user-error "Not in a Dired buffer"))
     (let* ((all-files (dired-get-marked-files))

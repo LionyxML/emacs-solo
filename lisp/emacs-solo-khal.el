@@ -195,6 +195,8 @@ week or month change."
   (defun emacs-solo/khal-list ()
     "List khal events in a tabulated buffer."
     (interactive)
+    (unless (executable-find "khal")
+      (user-error "Cannot find `%s' in PATH" "khal"))
     (let ((entries (emacs-solo--khal-build-entries)))
       (with-current-buffer (get-buffer-create emacs-solo-khal-buffer)
         (emacs-solo-khal-mode)
@@ -205,6 +207,8 @@ week or month change."
   (defun emacs-solo/khal-add ()
     "Create new khal event from minibuffer prompts."
     (interactive)
+    (unless (executable-find "khal")
+      (user-error "Cannot find `%s' in PATH" "khal"))
     (let* ((calendars (emacs-solo--khal-calendars))
            (cal (or emacs-solo-khal-default-calendar
                     (completing-read "Calendar: " calendars nil t)))
@@ -264,6 +268,8 @@ Save the buffer then `s' from the list to push via vdirsyncer."
   (defun emacs-solo/khal-sync ()
     "Run `vdirsyncer sync' async."
     (interactive)
+    (unless (executable-find "vdirsyncer")
+      (user-error "Cannot find `%s' in PATH" "vdirsyncer"))
     (async-shell-command "vdirsyncer sync" "*vdirsyncer*"))
 
   (define-key emacs-solo-khal-mode-map (kbd "a") #'emacs-solo/khal-add)
